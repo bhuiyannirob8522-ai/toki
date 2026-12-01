@@ -1,0 +1,7 @@
+{
+  "name": "toki",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TOKI - Gemini API chatbot, ready for Vercel"
+}
