@@ -1,6 +1,9 @@
-// api/chat.js - Vercel Serverless Function for TOKI
-// Your Gemini key stays secret here, on the server.
-// Set it on Vercel: Settings > Environment Variables > GEMINI_API_KEY
+/* api/chat.js - Vercel Serverless Function for TOKI.
+   Your Gemini key stays secret here, on the server.
+   Set it on Vercel: Settings > Environment Variables > GEMINI_API_KEY.
+   Note: gemini-2.5-flash, gemini-2.5-pro and gemini-2.0-flash are no longer
+   available to newly created API keys, so the server uses gemini-3.8-flash
+   (the model Gemini itself recommends) for those requests. */
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -13,7 +16,9 @@ export default async function handler(req, res) {
   }
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    const model = body.model || 'gemini-2.5-flash';
+    const requested = body.model || 'gemini-3.8-flash';
+    const retired = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+    const model = retired.indexOf(requested) !== -1 ? 'gemini-3.8-flash' : requested;
     const contents = (Array.isArray(body.contents) && body.contents.length)
       ? body.contents
       : [{ role: 'user', parts: [{ text: String(body.message || 'Hello') }] }];
