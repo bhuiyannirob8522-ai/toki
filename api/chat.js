@@ -29,7 +29,7 @@ async function tryModel(model, key, contents) {
   if (!text) throw new Error(`${model}: empty response`);
   return text;
 }
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: 'Server is missing GEMINI_API_KEY' });
@@ -61,4 +61,4 @@ module.exports = async (req, res) => {
       return res.status(502).json({ error: 'Both models failed', detail: String(err2) });
     }
   }
-};
+}
