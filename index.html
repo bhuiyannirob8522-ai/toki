@@ -19,6 +19,7 @@ h1{font-size:26px;letter-spacing:6px;font-weight:700}
 .auth{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 auto 18px}
 #gBtn{display:flex;justify-content:center;min-height:40px}
 .user-chip{display:flex;align-items:center;gap:10px;background:#f0f4f9;border-radius:999px;padding:6px 12px 6px 6px;font-size:14px}
+.user-chip[hidden]{display:none}
 .user-chip img{width:28px;height:28px;border-radius:50%}
 .user-chip button{border:0;background:transparent;color:#0b57d0;font-size:14px;cursor:pointer;font-family:inherit}
 .auth-note{font-size:13px;color:#5f6368;text-align:center}
@@ -120,10 +121,11 @@ const signOutBtn = document.getElementById('signOutBtn');
 const authNote = document.getElementById('authNote');
 let googleInitTries = 0;
 function showUser(u) {
-  if (!u) { userChip.hidden = true; gBtn.style.display = ''; return; }
+  if (!u || (!u.name && !u.email)) { userChip.hidden = true; userChip.style.display = 'none'; gBtn.style.display = ''; return; }
   userAvatar.src = u.picture || '';
   userName.textContent = u.name || u.email || 'Signed in';
   userChip.hidden = false;
+  userChip.style.display = '';
   gBtn.style.display = 'none';
   authNote.hidden = true;
 }
