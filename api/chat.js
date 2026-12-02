@@ -17,6 +17,9 @@
      (method 1, University of Islamic Sciences,
      Karachi - the method commonly used for
      Bangladesh / South Asia), for today and tomorrow.
+     Aladhan takes the date as a path segment:
+     /timingsByCity/DD-MM-YYYY?city=... - a ?date=
+     query parameter is ignored and returns today.
    - weather: when the user asks about the weather,
      live weather is fetched from the free Open-Meteo
      API (no key) for Cumilla, Bangladesh.
@@ -92,7 +95,7 @@ async function getPrayerTimes(date){
   const dd = String(p.day).padStart(2, '0');
   const mm = String(p.month).padStart(2, '0');
   const yyyy = p.year;
-  const url = 'https://api.aladhan.com/v1/timingsByCity?city=' + encodeURIComponent(PRAYER_CITY) + '&country=' + encodeURIComponent(PRAYER_COUNTRY) + '&method=1&date=' + dd + '-' + mm + '-' + yyyy;
+  const url = 'https://api.aladhan.com/v1/timingsByCity/' + dd + '-' + mm + '-' + yyyy + '?city=' + encodeURIComponent(PRAYER_CITY) + '&country=' + encodeURIComponent(PRAYER_COUNTRY) + '&method=1';
   const data = await fetchJson(url, 6000);
   const timings = data && data.data && data.data.timings;
   if (!timings) return null;
