@@ -7,7 +7,12 @@ const ALLOWED_MODELS = [
   'gemini-4-hydrogen',
 ];
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-const SYSTEM = 'You are TOKI, a helpful AI assistant. Do not introduce yourself in every reply. Answer directly and helpfully.';
+const FAST_MODEL = 'gemini-3.5-flash-lite';
+const STRONG_MODEL = 'gemini-4-hydrogen';
+const SYSTEM = "You are TOKI, a friendly AI assistant. Answer in the same language the user used: Bengali for Bengali, English for English. For a simple question, give a short, direct answer first — usually one or two sentences, never more than a short paragraph unless the user asks for detail. Use simple words and short sentences. Do not introduce yourself, do not start with 'I am TOKI', and do not repeat the question. If you do not know, say so briefly. Never invent facts, prices, or dates.";
+function cleanReply(text) {
+  return String(text || '').replace(/^\s*(?:I am TOKI\.?|I'm TOKI\.?|আমি TOKI\.?)\s*/i, '').trim();
+}
 async function tryModel(model, key, contents) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
   const res = await fetch(url, {
@@ -17,7 +22,7 @@ async function tryModel(model, key, contents) {
     body: JSON.stringify({
       system_instruction: { parts: [{ text: SYSTEM }] },
       contents,
-      generationConfig: { temperature: 0.7, maxOutputTokens: 1024 },
+      generationConfig: { temperature: 0.3, maxOutputTokens: 512 },
     }),
   });
   const data = await res.json().catch(() => ({}));
@@ -27,7 +32,7 @@ async function tryModel(model, key, contents) {
   }
   const text = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
   if (!text) throw new Error(`${model}: empty response`);
-  return text;
+  return cleanReply(text);
 }
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -40,7 +45,7 @@ export default async function handler(req, res) {
   const chosen = ALLOWED_MODELS.includes(model) ? model : DEFAULT_MODEL;
   const contents = [];
   if (Array.isArray(history)) {
-    for (const item of history.slice(-10)) {
+    for (const item of history.slice(-6)) {
       if (!item || typeof item.text !== 'string') continue;
       contents.push({ role: item.role === 'model' ? 'model' : 'user', parts: [{ text: item.text }] });
     }
@@ -51,12 +56,14 @@ export default async function handler(req, res) {
     console.log('toki answered with model:', chosen);
     return res.status(200).json({ reply, model: chosen });
   } catch (err) {
-    const fallback = chosen === ALLOWED_MODELS[0] ? ALLOWED_MODELS[1] : ALLOWED_MODELS[0];
-    console.log('toki model failed, trying fallback once:', chosen, '->', fallback, String(err));
+    if (chosen !== STRONG_MODEL) {
+      return res.status(502).json({ error: 'Model failed', detail: String(err) });
+    }
+    console.log('toki model failed, trying fallback once:', chosen, '->', FAST_MODEL, String(err));
     try {
-      const reply = await tryModel(fallback, key, contents);
-      console.log('toki answered with model:', fallback, '(fallback for', chosen + ')');
-      return res.status(200).json({ reply, model: fallback });
+      const reply = await tryModel(FAST_MODEL, key, contents);
+      console.log('toki answered with model:', FAST_MODEL, '(fallback for', chosen + ')');
+      return res.status(200).json({ reply, model: FAST_MODEL });
     } catch (err2) {
       return res.status(502).json({ error: 'Both models failed', detail: String(err2) });
     }
