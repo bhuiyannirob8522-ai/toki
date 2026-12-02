@@ -1,12 +1,14 @@
 /* api/transcribe.js - Vercel Serverless Function for TOKI.
-   MediaRecorder fallback for mobile voice input: the browser
+   MediaRecorder fallback for voice input (PC and mobile): the browser
    records audio and POSTs it here as raw audio. The server sends
    it to the same free gemini-3.5-flash-lite model for transcription.
-   The transcript is returned for editing only - it is never sent
-   as a chat message automatically. The secret key lives only in
-   the server environment (process.env.GEMINI_API_KEY). */
+   The model detects the spoken language automatically (Bengali or
+   English) - there is no manual language choice. The transcript is
+   returned for editing only - it is never sent as a chat message
+   automatically. The secret key lives only in the server
+   environment (process.env.GEMINI_API_KEY). */
 const MODEL = 'gemini-3.5-flash-lite';
-const PROMPT = 'Transcribe this audio exactly, in the language spoken. Return only the transcript.';
+const PROMPT = 'Detect the spoken language automatically (Bengali or English). Transcribe this audio exactly in the language spoken: Bengali speech in Bengali script, English speech in English. Return only the transcript. If there is no intelligible speech, only silence or noise, return exactly NO_SPEECH.';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const key = process.env.GEMINI_API_KEY;
@@ -48,7 +50,7 @@ export default async function handler(req, res) {
     }
     const text = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
     const transcript = String(text || '').trim();
-    if (!transcript) return res.status(502).json({ error: 'Transcription returned no text' });
+    if (!transcript || /^NO_SPEECH$/i.test(transcript) || /^<?\[?noise\]?><?$/i.test(transcript) || /^\[no speech\]$/i.test(transcript)) return res.status(200).json({ transcript: '', noSpeech: true });
     return res.status(200).json({ transcript });
   } catch (err) {
     return res.status(502).json({ error: 'Transcription failed', detail: String(err) });
