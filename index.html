@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0d9488">
+<meta name="color-scheme" content="light dark">
 <title>TOKI</title>
 <meta name="description" content="TOKI — a clean, fast AI chat app.">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -12,80 +14,86 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#f7faf9;--bg-soft:#fff;--sidebar:#eef4f1;--sidebar-border:#dde7e2;--text:#122019;--muted:#5f6f69;--border:#dbe6e1;--ai-bg:#fff;--ai-border:#e2eae6;--accent:#0d9488;--accent-dark:#0f766e;--accent-soft:#dff2ee;--hover:#e2ece8;--composer:#fff;--input-bg:#fff;--chip-bg:#fff;--shadow:0 8px 24px rgba(18,32,25,.08)}
 [data-theme="dark"]{--bg:#0e1513;--bg-soft:#141d1a;--sidebar:#0a100d;--sidebar-border:#1e2b26;--text:#e9f1ed;--muted:#9db3ab;--border:#24332d;--ai-bg:#182420;--ai-border:#24332d;--accent:#14b8a6;--accent-dark:#2dd4bf;--accent-soft:#123332;--hover:#1a2622;--composer:#141d1a;--input-bg:#1a2622;--chip-bg:#182420;--shadow:0 8px 24px rgba(0,0,0,.35)}
-html,body{height:100%}
-body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-button{font-family:inherit}
-.app-shell{display:flex;height:100vh;height:100dvh;overflow:hidden}
-.sidebar{width:292px;flex:0 0 292px;background:var(--sidebar);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;padding:16px 12px;gap:14px;z-index:30}
-.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 4px}
+html,body{height:100%;overflow-x:hidden;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,select{font-family:inherit;touch-action:manipulation}
+button{cursor:pointer}
+img{max-width:100%}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.app-shell{display:flex;height:100vh;height:100dvh;height:100svh;overflow:hidden;width:100%;max-width:100vw}
+.sidebar{width:292px;flex:0 0 292px;max-width:86vw;background:var(--sidebar);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;padding:16px 12px;padding-bottom:calc(16px + env(safe-area-inset-bottom));gap:14px;z-index:40;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 4px;min-width:0}
+.brand>div{min-width:0}
 .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#14b8a6,#059669);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(13,148,136,.35);flex:0 0 38px}
 .brand-name{font-size:18px;font-weight:800;letter-spacing:3px;line-height:1}
 .brand-sub{display:block;font-size:11px;color:var(--muted);margin-top:3px}
-.new-chat{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font-size:15px;font-weight:700;padding:11px 14px;border-radius:12px;cursor:pointer;box-shadow:0 6px 16px rgba(13,148,136,.28);transition:transform .15s ease,filter .15s ease}
-.new-chat:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.sidebar-close{display:none;margin-left:auto}
+.new-chat{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font-size:15px;font-weight:700;padding:11px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(13,148,136,.28)}
+.new-chat:hover{filter:brightness(1.06)}
 .history-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .section-label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);padding:0 8px}
-#historyList{list-style:none;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px}
-.history-item{width:100%;text-align:left;border:0;background:transparent;color:var(--text);font-size:14px;padding:10px;border-radius:10px;cursor:pointer;transition:background .15s ease}
-.history-item span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#historyList{list-style:none;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;padding-right:2px}
+.history-item{width:100%;min-height:44px;display:flex;align-items:center;text-align:left;border:0;background:transparent;color:var(--text);font-size:14px;padding:10px;border-radius:10px}
+.history-item span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .history-item:hover{background:var(--hover)}
 .history-item.active{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
 .empty-history{font-size:13px;color:var(--muted);padding:0 8px}
 .side-bottom{border-top:1px solid var(--sidebar-border);padding-top:14px;display:flex;flex-direction:column;gap:14px}
-.model-box{display:flex;flex-direction:column;gap:8px}
-.picker{display:flex;background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px}
-.picker button{flex:1;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;padding:8px 10px;border-radius:9px;cursor:pointer;transition:background .15s ease,color .15s ease}
-.picker button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.3)}
-.model-note{font-size:12px;color:var(--muted);padding:0 2px}
-.auth{display:flex;flex-direction:column;gap:8px;align-items:stretch}
-#gBtn{display:flex;justify-content:center;min-height:40px}
-.user-chip{display:flex;align-items:center;gap:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:999px;padding:5px 6px 5px 5px;font-size:14px;box-shadow:var(--shadow)}
+.auth{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:0}
+#gBtn{display:flex;justify-content:center;min-height:40px;min-width:0}
+#gBtn>div{max-width:100%!important}
+.user-chip{display:flex;align-items:center;gap:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:999px;padding:5px 6px 5px 5px;font-size:14px;box-shadow:var(--shadow);min-width:0}
 .user-chip[hidden]{display:none}
 .user-chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 30px}
 .user-chip span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.user-chip button{border:0;background:transparent;color:var(--accent-dark);font-size:13px;font-weight:700;cursor:pointer;padding:6px 8px;border-radius:999px;flex:0 0 auto}
+.user-chip button{border:0;background:transparent;color:var(--accent-dark);font-size:13px;font-weight:700;padding:6px 8px;border-radius:999px;flex:0 0 auto;min-height:32px}
 .user-chip button:hover{background:var(--accent-soft)}
 .auth-note{font-size:13px;color:var(--muted);text-align:center}
-.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
-.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);width:100%}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top));min-width:0}
 .top-title{flex:1;font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:background .15s ease}
+.icon-btn{width:44px;height:44px;flex:0 0 44px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center}
 .icon-btn:hover{background:var(--hover)}
 .icon-btn.menu-btn{display:none}
-.chat-scroll{flex:1;overflow-y:auto;padding:6px 20px 24px;scroll-behavior:smooth}
-.chat-inner{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.chat-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 20px 24px;scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.chat-inner{max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0}
 .welcome{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:52px 12px 8px}
 .welcome[hidden]{display:none}
 .welcome .face{width:84px;height:84px;border-radius:28px;background:linear-gradient(135deg,#14b8a6,#059669 60%,#10b981);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(13,148,136,.35)}
-.welcome h1{font-size:32px;font-weight:800;letter-spacing:.2px}
+.welcome h1{font-size:32px;font-weight:800;letter-spacing:.2px;line-height:1.2}
 .welcome p{color:var(--muted);font-size:16px}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:640px;margin-top:6px}
-.chip{border:1px solid var(--border);background:var(--chip-bg);color:var(--text);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 1px 3px rgba(18,32,25,.06);transition:border-color .15s ease,color .15s ease,transform .15s ease}
-.chip:hover{border-color:var(--accent);color:var(--accent-dark);transform:translateY(-1px)}
-#chat{display:flex;flex-direction:column;gap:16px}
-.msg-row{display:flex;gap:10px;align-items:flex-start}
+.chip{border:1px solid var(--border);background:var(--chip-bg);color:var(--text);border-radius:999px;padding:10px 16px;min-height:44px;font-size:14px;font-weight:500;box-shadow:0 1px 3px rgba(18,32,25,.06)}
+.chip:hover{border-color:var(--accent);color:var(--accent-dark)}
+#chat{display:flex;flex-direction:column;gap:16px;min-width:0}
+.msg-row{display:flex;gap:10px;align-items:flex-start;min-width:0}
 .msg-row.user{justify-content:flex-end}
+.msg-row.ai{min-height:52px}
 .avatar-mini{width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:linear-gradient(135deg,#14b8a6,#059669);display:flex;align-items:center;justify-content:center;margin-top:2px}
-.msg{max-width:78%;padding:12px 16px;border-radius:18px;line-height:1.6;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
+.msg{max-width:78%;padding:12px 16px;border-radius:18px;line-height:1.6;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
 .msg.toki{background:var(--ai-bg);border:1px solid var(--ai-border);border-bottom-left-radius:6px;box-shadow:0 1px 2px rgba(18,32,25,.05)}
 .msg.user{background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;border-bottom-right-radius:6px}
-.msg.typing{display:flex;gap:5px;align-items:center;padding:17px 18px}
+.msg.typing{display:flex;gap:5px;align-items:center;padding:17px 18px;min-height:52px;box-sizing:border-box}
 .msg.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
 .msg.typing span:nth-child(2){animation-delay:.2s}
 .msg.typing span:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-.composer{padding:10px 20px 18px;background:var(--bg)}
-.composer-inner{max-width:780px;margin:0 auto}
-.composer-box{display:flex;align-items:flex-end;gap:10px;background:var(--composer);border:1px solid var(--border);border-radius:24px;padding:8px 8px 8px 18px;box-shadow:var(--shadow);transition:border-color .15s ease,box-shadow .15s ease}
+.composer{padding:10px 20px 18px;padding-bottom:calc(18px + env(safe-area-inset-bottom));padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right));background:var(--bg);flex:0 0 auto;width:100%}
+.composer-inner{max-width:780px;margin:0 auto;width:100%;min-width:0}
+.composer-box{display:flex;align-items:flex-end;gap:8px;background:var(--composer);border:1px solid var(--border);border-radius:24px;padding:8px 8px 8px 18px;box-shadow:var(--shadow);min-width:0}
 .composer-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20,184,166,.18),var(--shadow)}
-#input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:15px;line-height:1.5;font-family:inherit;resize:none;max-height:160px;padding:10px 0}
-#send{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font-size:18px;cursor:pointer;transition:filter .15s ease,transform .15s ease}
+#input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:16px;line-height:1.5;font-family:inherit;resize:none;max-height:160px;padding:10px 0}
+.model-select{flex:0 0 auto;height:44px;min-width:82px;max-width:110px;border:1px solid var(--border);border-radius:999px;background-color:var(--bg-soft);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235f6f69' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;color:var(--text);font-size:14px;font-weight:700;padding:0 28px 0 12px;appearance:none;-webkit-appearance:none;cursor:pointer}
+.model-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#send{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font-size:18px}
 #send:hover{filter:brightness(1.07)}
 #send:disabled{opacity:.45;cursor:default}
 .composer-meta{display:flex;justify-content:space-between;gap:12px;max-width:780px;margin:8px auto 0;padding:0 6px;font-size:12px;color:var(--muted)}
 .composer-meta span:last-child{white-space:nowrap}
 .scrim{display:none}
-@media(max-width:820px){.sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-105%);transition:transform .25s ease;box-shadow:var(--shadow)}.sidebar.open{transform:none}.icon-btn.menu-btn{display:flex}.scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}.msg{max-width:88%}.welcome{padding-top:36px}.welcome h1{font-size:26px}.chat-scroll{padding:6px 12px 20px}.composer{padding:8px 12px 14px}.composer-meta span:last-child{display:none}}
+@media(max-width:820px){.sidebar{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);flex-basis:auto;transform:translateX(-105%);transition:transform .2s ease;box-shadow:var(--shadow);padding-top:calc(16px + env(safe-area-inset-top))}.sidebar.open{transform:none}.sidebar-close{display:flex}.icon-btn.menu-btn{display:flex}.scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30}.msg{max-width:88%}.welcome{padding-top:36px}.welcome h1{font-size:26px}.chat-scroll{padding:6px 12px 20px}.composer{padding:8px 12px 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}.composer-meta span:last-child{display:none}.topbar{padding-left:12px;padding-right:12px}}
+@media(max-width:380px){.composer-box{gap:6px;padding:6px 6px 6px 14px;border-radius:20px}.model-select{min-width:70px;max-width:84px;font-size:13px;padding-left:10px;padding-right:24px;background-position:right 9px center}.msg{max-width:calc(100% - 42px)}.welcome h1{font-size:24px}.chips{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -93,11 +101,10 @@ button{font-family:inherit}
 <div class="app-shell">
 <div class="scrim" id="scrim"></div>
 <aside class="sidebar" id="sidebar" aria-label="Chat sidebar">
-<div class="brand"><div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><circle cx="23" cy="27" r="5" fill="#fff"/><circle cx="41" cy="27" r="5" fill="#fff"/><path d="M22 40 Q32 48 42 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div><div><span class="brand-name">TOKI</span><span class="brand-sub">AI chat</span></div></div>
+<div class="brand"><div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><circle cx="23" cy="27" r="5" fill="#fff"/><circle cx="41" cy="27" r="5" fill="#fff"/><path d="M22 40 Q32 48 42 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div><div><span class="brand-name">TOKI</span><span class="brand-sub">AI chat</span></div><button type="button" class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button></div>
 <button type="button" class="new-chat" id="newChatBtn">+ New chat</button>
 <nav class="history-wrap" aria-label="Recent chats"><p class="section-label">Recent chats</p><ul id="historyList"></ul><p class="empty-history" id="noHistory">No recent chats yet.</p></nav>
 <div class="side-bottom">
-<div class="model-box"><span class="section-label">Model</span><div class="picker"><button type="button" id="model-fast" aria-pressed="true">Fast</button><button type="button" id="model-strong" aria-pressed="false">Strong</button></div><p class="model-note" id="modelNote">Fast — quick answers for everyday questions.</p></div>
 <div class="auth"><div id="gBtn"></div><div class="user-chip" id="userChip" hidden><img id="userAvatar" alt=""><span id="userName"></span><button type="button" id="signOutBtn">Sign out</button></div><p class="auth-note" id="authNote" hidden></p></div>
 </div>
 </aside>
@@ -107,7 +114,7 @@ button{font-family:inherit}
 <section class="welcome" id="welcome"><div class="face" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><circle cx="23" cy="27" r="5" fill="#fff"/><circle cx="41" cy="27" r="5" fill="#fff"/><path d="M22 40 Q32 48 42 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div><h1>Hello, I&apos;m TOKI.</h1><p>How can I help you today?</p><div class="chips"><button type="button" class="chip" data-prompt="Explain quantum computing in simple terms.">Explain quantum computing simply</button><button type="button" class="chip" data-prompt="Write a short poem about the sea.">Write a short poem about the sea</button><button type="button" class="chip" data-prompt="Plan a healthy 3-day meal plan.">Plan a healthy 3-day meal plan</button><button type="button" class="chip" data-prompt="Give me 5 ideas for a fun weekend trip.">5 ideas for a weekend trip</button></div></section>
 <div id="chat"></div>
 </div></div>
-<div class="composer"><div class="composer-inner"><div class="composer-box"><textarea id="input" rows="1" placeholder="Message TOKI..." autocomplete="off" aria-label="Message TOKI"></textarea><button id="send" type="button" aria-label="Send">➤</button></div><div class="composer-meta"><span id="modelIndicator">Fast</span><span>Enter to send · Shift + Enter for a new line</span></div></div></div>
+<div class="composer"><div class="composer-inner"><div class="composer-box"><textarea id="input" rows="1" placeholder="Message TOKI..." autocomplete="off" aria-label="Message TOKI"></textarea><label class="model-wrap"><span class="visually-hidden">Model</span><select id="modelSelect" class="model-select" aria-label="Choose model"><option value="fast">Fast</option><option value="strong">Strong</option></select></label><button id="send" type="button" aria-label="Send">➤</button></div><div class="composer-meta"><span id="modelIndicator">Fast</span><span>Enter to send · Shift + Enter for a new line</span></div></div></div>
 </main>
 </div>
 <script>
@@ -120,12 +127,13 @@ const chatTitle=document.getElementById('chatTitle');
 const sidebar=document.getElementById('sidebar');
 const scrim=document.getElementById('scrim');
 const menuBtn=document.getElementById('menuBtn');
+const sidebarClose=document.getElementById('sidebarClose');
 const themeToggle=document.getElementById('themeToggle');
 const newChatBtn=document.getElementById('newChatBtn');
 const historyList=document.getElementById('historyList');
 const noHistory=document.getElementById('noHistory');
 const modelIndicator=document.getElementById('modelIndicator');
-const modelNote=document.getElementById('modelNote');
+const modelSelect=document.getElementById('modelSelect');
 let history=[];
 let chats=[];
 let currentChatId=null;
@@ -134,17 +142,18 @@ try{chats=JSON.parse(localStorage.getItem('toki_chats')||'[]');if(!Array.isArray
 const MODELS={fast:'gemini-3.5-flash-lite',strong:'gemini-4-hydrogen'};
 let selectedModel=MODELS.fast;
 let selectedKey='fast';
-const fastBtn=document.getElementById('model-fast');
-const strongBtn=document.getElementById('model-strong');
-function selectModel(key){selectedKey=key;selectedModel=MODELS[key];fastBtn.setAttribute('aria-pressed',String(key==='fast'));strongBtn.setAttribute('aria-pressed',String(key==='strong'));modelIndicator.textContent=key==='fast'?'Fast':'Strong';modelNote.textContent=key==='fast'?'Fast — quick answers for everyday questions.':'Strong — deeper, more detailed answers.';}
-fastBtn.addEventListener('click',()=>selectModel('fast'));
-strongBtn.addEventListener('click',()=>selectModel('strong'));
+function selectModel(key){if(!MODELS[key])key='fast';selectedKey=key;selectedModel=MODELS[key];if(modelSelect)modelSelect.value=key;modelIndicator.textContent=key==='fast'?'Fast':'Strong';try{localStorage.setItem('toki_model',key);}catch(e){}}
+try{const savedModel=localStorage.getItem('toki_model');if(savedModel==='fast'||savedModel==='strong')selectModel(savedModel);else selectModel('fast');}catch(e){selectModel('fast');}
+modelSelect.addEventListener('change',()=>selectModel(modelSelect.value));
 function updateThemeIcon(){const dark=document.documentElement.dataset.theme==='dark';themeToggle.textContent=dark?'☀':'🌙';themeToggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');}
 themeToggle.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('toki_theme',next);}catch(e){}updateThemeIcon();});
 updateThemeIcon();
-function closeSidebar(){sidebar.classList.remove('open');scrim.classList.remove('show');}
-menuBtn.addEventListener('click',()=>{const open=sidebar.classList.toggle('open');scrim.classList.toggle('show',open);});
+function closeSidebar(){sidebar.classList.remove('open');scrim.classList.remove('show');menuBtn.setAttribute('aria-expanded','false');}
+function openSidebar(){sidebar.classList.add('open');scrim.classList.add('show');menuBtn.setAttribute('aria-expanded','true');}
+menuBtn.addEventListener('click',()=>{if(sidebar.classList.contains('open'))closeSidebar();else openSidebar();});
+if(sidebarClose)sidebarClose.addEventListener('click',closeSidebar);
 scrim.addEventListener('click',closeSidebar);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar();});
 function scrollChat(){chatScroll.scrollTop=chatScroll.scrollHeight;}
 function updateWelcome(){welcome.hidden=history.length>0;}
 function getTitle(){const first=history.find(m=>m.role==='user');return first?first.text.slice(0,36):'New chat';}
@@ -157,6 +166,8 @@ function newChat(){history=[];currentChatId=null;renderMessages();chatTitle.text
 newChatBtn.addEventListener('click',newChat);
 function autoGrow(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';}
 input.addEventListener('input',autoGrow);
+input.addEventListener('focus',()=>{setTimeout(scrollChat,250);});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{scrollChat();});}
 async function ask(){const text=input.value.trim();if(!text||isSending)return;input.value='';autoGrow();isSending=true;send.disabled=true;add(text,'user');history.push({role:'user',text:text});updateWelcome();if(history.length===1)chatTitle.textContent=getTitle();const row=document.createElement('div');row.className='msg-row ai';const av=document.createElement('div');av.className='avatar-mini';av.innerHTML='<svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><circle cx="23" cy="27" r="5" fill="#fff"/><circle cx="41" cy="27" r="5" fill="#fff"/><path d="M22 40 Q32 48 42 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';row.appendChild(av);const t=document.createElement('div');t.className='msg toki typing';t.innerHTML='<span></span><span></span><span></span>';row.appendChild(t);chat.appendChild(row);scrollChat();try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history,model:selectedModel})});const data=await res.json();row.remove();if(!res.ok)throw new Error(data.error||'Request failed');add(data.reply,'toki');history.push({role:'model',text:data.reply});saveCurrentChat();chatTitle.textContent=getTitle();}catch(e){row.remove();add('Sorry, something went wrong. Please try again.','toki');}isSending=false;send.disabled=false;input.focus();}
 send.addEventListener('click',ask);
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
@@ -171,7 +182,7 @@ let googleInitTries=0;
 function showUser(u){if(!u||(!u.name&&!u.email)){userChip.hidden=true;userChip.style.display='none';gBtn.style.display='';return;}userAvatar.src=u.picture||'';userName.textContent=u.name||u.email||'Signed in';userChip.hidden=false;userChip.style.display='';gBtn.style.display='none';authNote.hidden=true;}
 function showAuthNote(t){authNote.textContent=t;authNote.hidden=false;}
 async function handleGoogleCredential(r){try{const res=await fetch('/api/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:r.credential})});const data=await res.json();if(!res.ok)throw new Error(data.error||'Sign-in failed');localStorage.setItem('toki_user',JSON.stringify(data));showUser(data);}catch(e){showAuthNote('Google sign-in failed. Please try again.');}}
-async function initGoogle(){try{const res=await fetch('/api/config');const cfg=await res.json();if(!cfg.googleClientId){showAuthNote('Google sign-in is not configured yet.');return;}if(!window.google||!google.accounts){if(googleInitTries<5){googleInitTries++;setTimeout(initGoogle,800);}else{showAuthNote('Google sign-in could not load. Please refresh.');}return;}google.accounts.id.initialize({client_id:cfg.googleClientId,callback:handleGoogleCredential});google.accounts.id.renderButton(gBtn,{theme:'outline',size:'large',type:'standard',text:'continue_with',shape:'pill',width:260,locale:'en_US'});}catch(e){showAuthNote('Google sign-in could not load. Please refresh.');}}
+async function initGoogle(){try{const res=await fetch('/api/config');const cfg=await res.json();if(!cfg.googleClientId){showAuthNote('Google sign-in is not configured yet.');return;}if(!window.google||!google.accounts){if(googleInitTries<5){googleInitTries++;setTimeout(initGoogle,800);}else{showAuthNote('Google sign-in could not load. Please refresh.');}return;}google.accounts.id.initialize({client_id:cfg.googleClientId,callback:handleGoogleCredential});google.accounts.id.renderButton(gBtn,{theme:'outline',size:'large',type:'standard',text:'continue_with',shape:'pill',width:240,locale:'en_US'});}catch(e){showAuthNote('Google sign-in could not load. Please refresh.');}}
 try{const saved=localStorage.getItem('toki_user');if(saved)showUser(JSON.parse(saved));}catch(e){}
 signOutBtn.addEventListener('click',()=>{localStorage.removeItem('toki_user');if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();showUser(null);});
 renderHistoryList();
