@@ -32,3 +32,17 @@ TROUBLESHOOTING
 - "GEMINI_API_KEY is not set": add the variable on Vercel and redeploy.
 - "API key not valid": copy a fresh key from Google AI Studio.
 - Rate limit / 429: free tier daily limit reached. Wait and try again.
+- 
+GOOGLE SIGN-IN
+TOKI has a "Continue with Google" button (Google Identity Services).
+It opens Google's own sign-in, and the Google account is verified by
+Google. The ID token is then verified again on the server in
+api/auth/google.js (checks aud, iss, exp and email_verified via
+https://oauth2.googleapis.com/tokeninfo). No name/email form is used.
+Files: api/config.js returns the public client ID, and
+api/auth/google.js verifies the token and returns the signed-in profile.
+Setup: Google Cloud project TOKI, OAuth consent screen (External, app
+TOKI), OAuth client "TOKI Web" (Web application) with Authorized
+JavaScript origin https://toki-pink.vercel.app (and http://localhost:3000).
+Set the client ID in Vercel as GOOGLE_CLIENT_ID (Production + Preview).
+While the OAuth app is in Testing, only test users can sign in.
