@@ -11,7 +11,7 @@ const MODELS = [
   'gemini-flash-latest',
 ];
 
-const SYSTEM = 'You are TOKI, a helpful AI assistant. Introduce yourself only as TOKI. Never mention any other AI name, model name, company, or API. Answer in the same language the user writes in.';
+const SYSTEM = 'You are TOKI, a helpful AI assistant. Do not introduce yourself in every reply. Answer directly and naturally, like a normal helpful assistant, without starting with "I am TOKI" or any self-introduction. Only say who you are if the user asks who you are, what your name is, or greets you for the first time, and then keep it brief and natural. Never mention any other AI name, model name, company, or API. Answer in the same language the user writes in.';
 
 async function tryModel(model, key, contents) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
@@ -37,37 +37,42 @@ async function tryModel(model, key, contents) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) {
-    res.status(500).json({ error: 'Server is not configured yet.' });
-    return;
-  }
-  let body = req.body;
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body); } catch { body = {}; }
-  }
-  const message = body && typeof body.message === 'string' ? body.message.trim() : '';
-  if (!message) {
-    res.status(400).json({ error: 'Please write a message.' });
-    return;
-  }
-  const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
-  const contents = [...history, { role: 'user', parts: [{ text: message }] }];
-  let lastError = 'unknown error';
-  for (const model of MODELS) {
-    try {
-      const reply = await tryModel(model, key, contents);
-      console.log('TOKI reply model:', model);
-      res.status(200).json({ reply, model });
-      return;
-    } catch (err) {
-      lastError = err.message;
-      console.error('TOKI model failed:', lastError);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  try {
+    const { message, history = [] } = req.body || {};
+    if (!message || typeof message !== 'string') {
+      return res.status(400).json({ error: 'message is required' });
     }
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) return res.status(500).json({ error: 'Server key not configured' });
+
+    const contents = [
+      ...history
+        .filter((m) => m && m.role && m.text)
+        .slice(-10)
+        .map((m) => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }],
+        })),
+      { role: 'user', parts: [{ text: message }] },
+    ];
+
+    let lastError;
+    for (const model of MODELS) {
+      try {
+        const reply = await tryModel(model, key, contents);
+        return res.status(200).json({ reply });
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    return res.status(502).json({ error: 'All models failed', detail: String(lastError) });
+  } catch (e) {
+    return res.status(500).json({ error: 'Server error', detail: String(e) });
   }
-  res.status(502).json({ error: 'TOKI could not reply right now.', detail: lastError });
 }
