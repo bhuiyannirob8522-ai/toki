@@ -4,14 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TOKI</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%234285f4'/%3E%3Ccircle cx='23' cy='27' r='4' fill='%23fff'/%3E%3Ccircle cx='41' cy='27' r='4' fill='%23fff'/%3E%3Cpath d='M22 40 Q32 48 42 40' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%234285f4'/%3E%3Ccircle cx='23' cy='27' r='5' fill='%23fff'/%3E%3Ccircle cx='41' cy='27' r='5' fill='%23fff'/%3E%3Cpath d='M22 40 Q32 48 42 40' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#1f1f1f;min-height:100vh}
 .app{max-width:760px;margin:0 auto;padding:28px 16px 130px}
 header{text-align:center;padding:8px 0 20px}
-.face{width:88px;height:88px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#4285f4,#9b72cb,#d96570);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(66,133,244,.25)}
+.face{width:88px;height:88px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#4285f4,#9b72cb,#d96570);display:flex;align-items:center;justify-content:center}
 h1{font-size:26px;letter-spacing:6px;font-weight:700}
+.picker{display:flex;justify-content:center;gap:4px;width:fit-content;margin:0 auto 18px;padding:4px;border:1px solid #dadce0;border-radius:999px}
+.picker button{border:0;background:transparent;color:#5f6368;font-size:14px;font-family:inherit;padding:7px 18px;border-radius:999px;cursor:pointer}
+.picker button[aria-pressed="true"]{background:#0b57d0;color:#fff}
 #chat{display:flex;flex-direction:column;gap:12px}
 .msg{max-width:85%;padding:12px 16px;border-radius:18px;line-height:1.55;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
 .msg.toki{align-self:flex-start;background:#f0f4f9;border-bottom-left-radius:6px}
@@ -19,9 +22,9 @@ h1{font-size:26px;letter-spacing:6px;font-weight:700}
 .msg.typing{color:#5f6368}
 .composer{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:14px 16px 20px}
 .composer-inner{max-width:760px;margin:0 auto;display:flex;gap:10px}
-#input{flex:1;border:1px solid #dadce0;border-radius:24px;padding:13px 18px;font-size:15px;font-family:inherit;outline:none}
+#input{flex:1;border:1px solid #dadce0;border-radius:24px;padding:13px 18px;font-size:15px;font-family:inherit}
 #input:focus{border-color:#4285f4;box-shadow:0 0 0 3px rgba(66,133,244,.15)}
-#send{width:48px;height:48px;border:none;border-radius:50%;background:#0b57d0;color:#fff;font-size:20px;cursor:pointer;flex-shrink:0}
+#send{width:48px;height:48px;border:none;border-radius:50%;background:#0b57d0;color:#fff;font-size:20px;cursor:pointer}
 #send:disabled{opacity:.5;cursor:default}
 @media(max-width:560px){.msg{max-width:92%}}
 </style>
@@ -30,49 +33,72 @@ h1{font-size:26px;letter-spacing:6px;font-weight:700}
 <div class="app">
 <header>
 <div class="face" aria-label="TOKI">
-<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><circle cx="23" cy="27" r="5" fill="#fff"/><circle cx="41" cy="27" r="5" fill="#fff"/><path d="M22 40 Q32 49 42 40" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>
+<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><circle cx="23" cy="27" r="5" fill="#fff"/><circle cx="41" cy="27" r="5" fill="#fff"/><path d="M22 40 Q32 48 42 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
 </div>
 <h1>TOKI</h1>
 </header>
+<div class="picker"><button type="button" id="model-fast" aria-pressed="true">Fast</button><button type="button" id="model-strong" aria-pressed="false">Strong</button></div>
 <div id="chat"></div>
 </div>
 <div class="composer">
 <div class="composer-inner">
-<input id="input" type="text" placeholder="Message TOKI..." autocomplete="off" maxlength="2000">
-<button id="send" type="button" aria-label="Send">&uarr;</button>
+<input id="input" type="text" placeholder="Message TOKI..." autocomplete="off">
+<button id="send" type="submit" aria-label="Send">➤</button>
 </div>
 </div>
 <script>
-const chat=document.getElementById('chat');
-const input=document.getElementById('input');
-const sendBtn=document.getElementById('send');
-const history=[];
-function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d;}
-addMsg("Hello! I'm TOKI. How can I help you today?",'toki');
-async function send(){
-  const text=input.value.trim();
-  if(!text)return;
-  input.value='';
-  input.focus();
-  addMsg(text,'user');
-  history.push({role:'user',parts:[{text}]});
-  const typing=addMsg('TOKI is typing...','toki typing');
-  sendBtn.disabled=true;
-  try{
-    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(0,-1)})});
-    const data=await r.json();
-    typing.remove();
-    if(!r.ok||!data.reply)throw new Error('bad reply');
-    addMsg(data.reply,'toki');
-    history.push({role:'model',parts:[{text:data.reply}]});
-  }catch(e){
-    typing.remove();
-    addMsg("Sorry, I couldn't reply right now. Please try again.",'toki');
-  }finally{sendBtn.disabled=false;}
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+const history = [];
+const MODELS = { fast: 'gemini-3.5-flash-lite', strong: 'gemini-4-hydrogen' };
+let selectedModel = MODELS.fast;
+const fastBtn = document.getElementById('model-fast');
+const strongBtn = document.getElementById('model-strong');
+function selectModel(key) {
+  selectedModel = MODELS[key];
+  fastBtn.setAttribute('aria-pressed', String(key === 'fast'));
+  strongBtn.setAttribute('aria-pressed', String(key === 'strong'));
 }
-sendBtn.addEventListener('click',send);
-input.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
-input.focus();
+fastBtn.addEventListener('click', () => selectModel('fast'));
+strongBtn.addEventListener('click', () => selectModel('strong'));
+function add(text, who) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  chat.appendChild(d);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+add("Hello, I'm TOKI. How can I help you today?", 'toki');
+async function ask() {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  add(text, 'user');
+  const t = document.createElement('div');
+  t.className = 'msg toki typing';
+  t.textContent = '...';
+  chat.appendChild(t);
+  window.scrollTo(0, document.body.scrollHeight);
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, history, model: selectedModel })
+    });
+    const data = await res.json();
+    t.remove();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    add(data.reply, 'toki');
+    history.push({ role: 'user', text });
+    history.push({ role: 'model', text: data.reply });
+  } catch (e) {
+    t.remove();
+    add('Sorry, something went wrong. Please try again.', 'toki');
+  }
+}
+send.addEventListener('click', ask);
+input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
 </script>
 </body>
 </html>
