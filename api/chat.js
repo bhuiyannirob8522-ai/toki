@@ -4,12 +4,15 @@
    browser and never appears in this repository. */
 
 const MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-3.5-flash',
-  'gemini-3.8-flash',
-  'gemini-flash-latest',
-];
+    'gemini-4-hydrogen',
+     'gemini-3.8-flash',
+     'gemini-3.6-flash',
+     'gemini-3.5-flash',
+     'gemini-3.5-flash-lite',
+     'gemini-3.1-flash-lite',
+     'gemini-flash-latest',
+   ];
+
 
 const SYSTEM = 'You are TOKI, a helpful AI assistant. Do not introduce yourself in every reply. Answer directly and naturally, like a normal helpful assistant, without starting with "I am TOKI" or any self-introduction. Only say who you are if the user asks who you are, what your name is, or greets you for the first time, and then keep it brief and natural. Never mention any other AI name, model name, company, or API. Answer in the same language the user writes in.';
 
@@ -66,7 +69,8 @@ export default async function handler(req, res) {
     for (const model of MODELS) {
       try {
         const reply = await tryModel(model, key, contents);
-        return res.status(200).json({ reply });
+                console.log('toki answered with model:', model);
+         return res.status(200).json({ reply });
       } catch (e) {
         lastError = e;
       }
