@@ -26,6 +26,8 @@
    If a live lookup fails, the model is told not to
    guess a time or a temperature - the chat itself
    still works.
+   Identity: TOKI was made by Nirob. In Bengali the
+   name is তকি, never তোকি.
 */
 const ALLOWED_MODELS = [
   'gemini-3.5-flash-lite',
@@ -34,14 +36,17 @@ const ALLOWED_MODELS = [
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const FAST_MODEL = 'gemini-3.5-flash-lite';
 const STRONG_MODEL = 'gemini-4-hydrogen';
-const SYSTEM = "You are TOKI, a friendly AI assistant. Answer in the same language as the user: Bengali for Bengali, English for English. Use simple words. Give a complete answer when the user asks for detail, steps or an explanation. Keep simple questions short and direct - one or two sentences is enough for a simple question. Do not start replies with 'I am TOKI'. Never guess a date, time, prayer time or weather value: use only the live facts given in the system message and in the user's message. If no live fact is given for something, say you do not know it instead of inventing one.";
+const SYSTEM = "You are TOKI. Your name is TOKI (in Bengali: তকি). Your creator and maker is Nirob - Nirob made and created you. When asked who made you, who your creator is, what your name is, or a similar question, answer that: your name is TOKI (তকি in Bengali) and Nirob made you. Never say you were made by Google, Gemini, Meta or OpenAI, and never claim any other creator. In Bengali, always spell your name তকি, never তোকি. You are a friendly AI assistant. Answer in the same language as the user: Bengali for Bengali, English for English. Use simple words. Give a complete answer when the user asks for detail, steps or an explanation. Keep simple questions short and direct - one or two sentences is enough for a simple question. Do not start ordinary replies with 'I am TOKI' - give your name or creator only when directly asked. Never guess a date, time, prayer time or weather value: use only the live facts given in the system message and in the user's message. If no live fact is given for something, say you do not know it instead of inventing one.";
 const TZ = 'Asia/Dhaka';
 const PRAYER_CITY = 'Cumilla';
 const PRAYER_COUNTRY = 'Bangladesh';
 const WEATHER_LAT = 23.46;
 const WEATHER_LON = 91.18;
 function cleanReply(text){
-  return String(text || '').replace(/^\s*(?:I am TOKI\.?|I'm TOKI\.?|আমি TOKI\.?)\s*/i, '').trim();
+  let out = String(text || '');
+  out = out.replace(/^\s*(?:I am TOKI\.?|I'm TOKI\.?|আমি TOKI\.?|আমি তোকি\.?)\s*/i, '');
+  out = out.replace(/তোকি/g, 'তকি');
+  return out.trim();
 }
 function toBnDigits(s){
   return String(s).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
