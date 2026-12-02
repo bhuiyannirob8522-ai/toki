@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TOKI</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%234285f4'/%3E%3Ccircle cx='23' cy='27' r='5' fill='%23fff'/%3E%3Ccircle cx='41' cy='27' r='5' fill='%23fff'/%3E%3Cpath d='M22 40 Q32 48 42 40' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -15,6 +16,12 @@ h1{font-size:26px;letter-spacing:6px;font-weight:700}
 .picker{display:flex;justify-content:center;gap:4px;width:fit-content;margin:0 auto 18px;padding:4px;border:1px solid #dadce0;border-radius:999px}
 .picker button{border:0;background:transparent;color:#5f6368;font-size:14px;font-family:inherit;padding:7px 18px;border-radius:999px;cursor:pointer}
 .picker button[aria-pressed="true"]{background:#0b57d0;color:#fff}
+.auth{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 auto 18px}
+#gBtn{display:flex;justify-content:center;min-height:40px}
+.user-chip{display:flex;align-items:center;gap:10px;background:#f0f4f9;border-radius:999px;padding:6px 12px 6px 6px;font-size:14px}
+.user-chip img{width:28px;height:28px;border-radius:50%}
+.user-chip button{border:0;background:transparent;color:#0b57d0;font-size:14px;cursor:pointer;font-family:inherit}
+.auth-note{font-size:13px;color:#5f6368;text-align:center}
 #chat{display:flex;flex-direction:column;gap:12px}
 .msg{max-width:85%;padding:12px 16px;border-radius:18px;line-height:1.55;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
 .msg.toki{align-self:flex-start;background:#f0f4f9;border-bottom-left-radius:6px}
@@ -38,6 +45,11 @@ h1{font-size:26px;letter-spacing:6px;font-weight:700}
 <h1>TOKI</h1>
 </header>
 <div class="picker"><button type="button" id="model-fast" aria-pressed="true">Fast</button><button type="button" id="model-strong" aria-pressed="false">Strong</button></div>
+<div class="auth">
+<div id="gBtn"></div>
+<div class="user-chip" id="userChip" hidden><img id="userAvatar" alt=""><span id="userName"></span><button type="button" id="signOutBtn">Sign out</button></div>
+<p class="auth-note" id="authNote" hidden></p>
+</div>
 <div id="chat"></div>
 </div>
 <div class="composer">
@@ -99,6 +111,49 @@ async function ask() {
 }
 send.addEventListener('click', ask);
 input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+// Google sign-in (Google Identity Services; the Google account is verified by Google, then verified again server-side)
+const gBtn = document.getElementById('gBtn');
+const userChip = document.getElementById('userChip');
+const userAvatar = document.getElementById('userAvatar');
+const userName = document.getElementById('userName');
+const signOutBtn = document.getElementById('signOutBtn');
+const authNote = document.getElementById('authNote');
+let googleInitTries = 0;
+function showUser(u) {
+  if (!u) { userChip.hidden = true; gBtn.style.display = ''; return; }
+  userAvatar.src = u.picture || '';
+  userName.textContent = u.name || u.email || 'Signed in';
+  userChip.hidden = false;
+  gBtn.style.display = 'none';
+  authNote.hidden = true;
+}
+function showAuthNote(t) { authNote.textContent = t; authNote.hidden = false; }
+async function handleGoogleCredential(r) {
+  try {
+    const res = await fetch('/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: r.credential }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Sign-in failed');
+    localStorage.setItem('toki_user', JSON.stringify(data));
+    showUser(data);
+  } catch (e) { showAuthNote('Google sign-in failed. Please try again.'); }
+}
+async function initGoogle() {
+  try {
+    const res = await fetch('/api/config');
+    const cfg = await res.json();
+    if (!cfg.googleClientId) { showAuthNote('Google sign-in is not configured yet.'); return; }
+    if (!window.google || !google.accounts) {
+      if (googleInitTries < 5) { googleInitTries++; setTimeout(initGoogle, 800); }
+      else { showAuthNote('Google sign-in could not load. Please refresh.'); }
+      return;
+    }
+    google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: handleGoogleCredential });
+    google.accounts.id.renderButton(gBtn, { theme: 'outline', size: 'large', type: 'standard', text: 'continue_with', shape: 'pill', width: 280 });
+  } catch (e) { showAuthNote('Google sign-in could not load. Please refresh.'); }
+}
+try { const saved = localStorage.getItem('toki_user'); if (saved) showUser(JSON.parse(saved)); } catch (e) {}
+signOutBtn.addEventListener('click', () => { localStorage.removeItem('toki_user'); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); showUser(null); });
+initGoogle();
 </script>
 </body>
 </html>
